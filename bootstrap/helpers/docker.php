@@ -149,6 +149,14 @@ function executeInDocker(string $containerId, string $command)
     return "docker exec {$containerId} bash -c '{$escapedCommand}'";
 }
 
+function dockerNetworkCreateCommand(string $network, bool $isSwarm = false): string
+{
+    $safeNetwork = escapeshellarg($network);
+    $driver = $isSwarm ? '--driver overlay ' : '';
+
+    return "docker network create {$driver}--ipv6 --attachable {$safeNetwork} >/dev/null 2>&1 || docker network create {$driver}--attachable {$safeNetwork} >/dev/null";
+}
+
 function getContainerStatus(Server $server, string $container_id, bool $all_data = false, bool $throwError = false)
 {
     if ($server->isSwarm()) {
